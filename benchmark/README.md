@@ -11,6 +11,26 @@ dart compile exe .dart_tool/luminance_benchmark/luminance.dart -o .dart_tool/lum
 RUNTIME=AOT .dart_tool/luminance_benchmark/aot > aot.csv
 ```
 
+Verification, compilation, and measurement are heavy work. On a machine that
+shares a tuna broker between sessions (see the [package checks](../README.md#package-checks)),
+run the whole sequence as one admitted job instead, so no other heavy job runs
+alongside the measurements:
+
+```sh
+/Users/boumenot/.local/bin/tuna --port 49783 -- bash -c '
+  set -e
+  dart run benchmark/prepare.dart
+  dart run .dart_tool/luminance_benchmark/luminance.dart --verify
+  RUNTIME=JIT dart run .dart_tool/luminance_benchmark/luminance.dart > jit.csv
+  dart compile exe .dart_tool/luminance_benchmark/luminance.dart -o .dart_tool/luminance_benchmark/aot
+  .dart_tool/luminance_benchmark/aot --verify
+  RUNTIME=AOT .dart_tool/luminance_benchmark/aot > aot.csv
+'
+```
+
+Wrap any partial or focused run (for example with `VARIANTS`) the same way.
+Do not run these ungated if the runner is missing or the broker is unavailable.
+
 `prepare.dart` generates the driver and private comparison copies of the PDQ
 library under `.dart_tool/luminance_benchmark/`. The baseline reconstructs the
 original luminance loop; the LUT, store, and SIMD copies substitute their

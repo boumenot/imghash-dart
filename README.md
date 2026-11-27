@@ -257,6 +257,22 @@ dart test
 dart run example/imghash_example.dart
 ```
 
+The full `dart test` suite, benchmarks, and exhaustive verification are heavy
+work. On a development machine that shares a tuna broker between sessions
+(such as the
+maintainer's Mac, with the runner at `/Users/boumenot/.local/bin/tuna` and the
+broker on port 49783), run them only through that runner, from the checkout
+root, and never through another gate:
+
+```sh
+/Users/boumenot/.local/bin/tuna --port 49783 -- dart test
+```
+
+The runner waits for admission and returns the command's exit status; if it is
+missing or the broker is unavailable (exit 69), do not run the work ungated.
+`dart pub get`, `dart analyze`, a single focused test, and the example run
+directly. Machines without a shared broker run all commands directly.
+
 `test/fixtures/meta_vectors.json` contains 44 deterministic fixtures generated
 by the **unmodified C++ reference**, not the Dart implementation. Tests require
 exact equality for canonical hash strings and quality scores. They cover
