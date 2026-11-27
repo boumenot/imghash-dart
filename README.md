@@ -248,30 +248,42 @@ shells should use the corresponding hook from direnv's documentation.
 
 ### Package checks
 
-With Dart installed directly or through the development shell:
+With Dart installed directly or through the development shell, run the light
+checks directly:
 
 ```sh
 dart pub get
 dart analyze
-dart test
 dart run example/imghash_example.dart
 ```
 
-The full `dart test` suite, benchmarks, and exhaustive verification are heavy
-work. On a development machine that shares a tuna broker between sessions
-(such as the
-maintainer's Mac, with the runner at `/Users/boumenot/.local/bin/tuna` and the
-broker on port 49783), run them only through that runner, from the checkout
-root, and never through another gate:
+A single focused test file (for example `dart test test/pdq_test.dart`) is also
+light and runs directly.
+
+The full `dart test` suite, the [luminance benchmark](benchmark/README.md), and
+its exhaustive verification are heavy work. On the maintainer's Mac, and on any
+machine whose development sessions share the tuna broker, run heavy work only
+through the shared runner at `/Users/boumenot/.local/bin/tuna` with the broker
+on port 49783, from the checkout root, and never through another gate:
 
 ```sh
+[ -x /Users/boumenot/.local/bin/tuna ] || {
+  echo "tuna runner missing: /Users/boumenot/.local/bin/tuna" >&2
+  exit 1
+}
 /Users/boumenot/.local/bin/tuna --port 49783 -- dart test
 ```
 
-The runner waits for admission and returns the command's exit status; if it is
-missing or the broker is unavailable (exit 69), do not run the work ungated.
-`dart pub get`, `dart analyze`, a single focused test, and the example run
-directly. Machines without a shared broker run all commands directly.
+The runner waits for admission and returns the command's exit status. On such a
+machine, a missing runner or an unavailable (exit 69), incompatible, or
+recovering broker is a blocker: do not run the heavy work, and report the
+problem instead.
+
+**Environments outside the shared-broker policy only** (for example CI or
+another contributor's machine that has no shared tuna broker): run the full
+suite directly with `dart test`. This exception depends on the machine, not on
+whether the runner is found; it never applies to a machine covered by the
+policy.
 
 `test/fixtures/meta_vectors.json` contains 44 deterministic fixtures generated
 by the **unmodified C++ reference**, not the Dart implementation. Tests require
