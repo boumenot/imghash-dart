@@ -52,7 +52,7 @@ apply EXIF orientation, and extract straight 8-bit RGBA pixels at original
 resolution before hashing and comparing two images:
 
 ```sh
-dart pub get
+just setup
 # No arguments: generate and compare PNG/BMP versions of the same image.
 dart run example/file_images.dart
 dart run example/stream_images.dart
@@ -220,10 +220,11 @@ in your user Nix configuration (`~/.config/nix/nix.conf`):
 experimental-features = nix-command flakes
 ```
 
-Run `nix develop` from the checkout root to enter a shell with the Dart SDK.
+Run `nix develop` from the checkout root to enter a shell with the Dart SDK
+and `just`.
 The committed `flake.lock` pins the SDK's Nixpkgs revision for reproducible
 development on macOS and Linux (Apple Silicon/ARM64 or x86-64). This setup
-provides Dart, not Flutter or the optional C++ reference toolchain; it does not
+does not provide Flutter or the optional C++ reference toolchain, and does not
 automatically fetch Dart package dependencies.
 Nixpkgs 26.05 is used to retain Intel macOS support; its pinned Dart SDK is
 3.11.6. The package lockfile resolves dependencies compatible with that SDK.
@@ -248,30 +249,34 @@ shells should use the corresponding hook from direnv's documentation.
 
 ### Package checks
 
-With Dart installed directly or through the development shell, run the light
-checks directly:
+Run `just` from the checkout root to list the development commands. If not
+using Nix, install the Dart SDK and [`just`](https://just.systems/man/en/).
+On Windows, install `just` with `winget install --id Casey.Just --exact`,
+and make sure `dart` is on `PATH`.
 
 ```sh
-dart pub get
-dart analyze
+just setup
+just check
 dart run example/imghash_example.dart
 ```
+
+`just check` runs the fatal-info analyzer and checks formatting without writing
+files; `just fmt` applies Dart formatting. `just build` explains how to run an
+example instead of producing an artifact for this library.
 
 A single focused test file (for example `dart test test/pdq_test.dart`) is also
 light and runs directly.
 
-The full `dart test` suite, the [luminance benchmark](benchmark/README.md), and
-its exhaustive verification are heavy work. On the maintainer's Mac, and on any
-machine whose development sessions share the tuna broker, run heavy work only
-through the shared runner at `/Users/boumenot/.local/bin/tuna` with the broker
-on port 49783, from the checkout root, and never through another gate:
+`just test` runs the full Dart suite, `just verify` aliases it, and `just bench`
+runs the [luminance benchmark](benchmark/README.md). These recipes use the
+shared Tuna broker on port 49783 with the installed runner at
+`$HOME/.local/bin/tuna` on macOS and Linux, or
+`%LOCALAPPDATA%\Tuna\bin\tuna.exe` on Windows. On the maintainer's Mac, and on
+any machine whose development sessions share the tuna broker, run heavy work
+only through these recipes:
 
 ```sh
-[ -x /Users/boumenot/.local/bin/tuna ] || {
-  echo "tuna runner missing: /Users/boumenot/.local/bin/tuna" >&2
-  exit 1
-}
-/Users/boumenot/.local/bin/tuna --port 49783 -- dart test
+just test
 ```
 
 The runner waits for admission and returns the command's exit status. On such a
