@@ -250,7 +250,8 @@ shells should use the corresponding hook from direnv's documentation.
 ### Package checks
 
 Run `just` from the checkout root to list the development commands. If not
-using Nix, install the Dart SDK and [`just`](https://just.systems/man/en/).
+using Nix, install the Dart SDK and [`just`](https://just.systems/man/en/)
+1.56.0 or later.
 On Windows, install `just` with `winget install --id Casey.Just --exact`,
 and make sure `dart` is on `PATH`.
 
@@ -261,8 +262,16 @@ dart run example/imghash_example.dart
 ```
 
 `just check` runs the fatal-info analyzer and checks formatting without writing
-files; `just fmt` applies Dart formatting. `just build` explains how to run an
-example instead of producing an artifact for this library.
+files. It takes no arguments because it runs both tools. `just fmt` formats the
+whole checkout by default; when supplying options or paths, pass the desired
+paths explicitly. `just build` explains how to run an example instead of
+producing an artifact for this library.
+
+```sh
+just setup --help
+just fmt --help
+just fmt --output show lib
+```
 
 A single focused test file (for example `dart test test/pdq_test.dart`) is also
 light and runs directly.
@@ -277,7 +286,19 @@ only through these recipes:
 
 ```sh
 just test
+just test --color -r json
+just verify --help
+just bench --help
+just bench --dry-run
 ```
+
+Without arguments, `just bench` still runs with `--yes`. Explicit arguments
+replace that default, so `--dry-run` prints the plan instead of measuring.
+On macOS and Linux, quote values with spaces or shell metacharacters in the
+calling shell (for example, `just test --name 'some test (group)'`). On
+Windows, recipes reject empty arguments and accept only ASCII letters, digits,
+and `-._/:=\` in each argument. This avoids reinterpreting values as syntax
+when passing them through PowerShell and `cmd.exe`.
 
 The runner waits for admission and returns the command's exit status. On such a
 machine, a missing runner or an unavailable (exit 69), incompatible, or
