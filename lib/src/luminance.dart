@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-/// Converts a validated pixel buffer to reference-compatible luminance.
 void computeLuminance(
   Uint8List pixels,
   int width,

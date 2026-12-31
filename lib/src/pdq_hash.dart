@@ -34,7 +34,6 @@ final class PdqHash {
   String toHex() =>
       _bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
 
-  /// Number of differing bits, from 0 (identical) to 256.
   int hammingDistance(PdqHash other) {
     var distance = 0;
     for (var i = 0; i < 32; i++) {
