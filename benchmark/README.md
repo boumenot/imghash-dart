@@ -1,44 +1,27 @@
 # Luminance benchmark
 
-Run from the repository root with Dart 3.3 or later. Generation, verification,
-compilation, and measurement are heavy work. On the maintainer's Mac, and on
-any machine whose development sessions share the tuna broker, run the whole
-sequence as one admitted job through the shared runner (see the
-[package checks](../README.md#package-checks)):
+From the repository root, run `just setup` once, then:
 
 ```sh
-[ -x /Users/boumenot/.local/bin/tuna ] || {
-  echo "tuna runner missing: /Users/boumenot/.local/bin/tuna" >&2
-  exit 1
-}
-/Users/boumenot/.local/bin/tuna --port 49783 -- bash -c '
-  set -e
-  dart run benchmark/prepare.dart
-  dart run .dart_tool/luminance_benchmark/luminance.dart --verify
-  RUNTIME=JIT dart run .dart_tool/luminance_benchmark/luminance.dart > jit.csv
-  dart compile exe .dart_tool/luminance_benchmark/luminance.dart -o .dart_tool/luminance_benchmark/aot
-  .dart_tool/luminance_benchmark/aot --verify
-  RUNTIME=AOT .dart_tool/luminance_benchmark/aot > aot.csv
-'
+just bench
 ```
 
-The job uses the runner's default heavy weight. Wrap any partial or focused
-run (for example with `VARIANTS`) the same way. On such a machine, a missing
-runner or an unavailable broker is a blocker: do not run these commands, and
-report the problem instead.
+This admits one [Tuna](../README.md#package-checks) job for generation, JIT
+verification and measurement, AOT compilation, and AOT verification and
+measurement, in that order. Both verification steps must pass for the command
+to succeed. The command replaces `jit.csv` and `aot.csv` under
+`.dart_tool/luminance_benchmark/` and prints their paths as JSON. Use
+`dart run tool/benchmark.dart luminance run --help` for CLI options or
+`dart run tool/benchmark.dart luminance run --dry-run` to see the sequence
+without running it or writing files.
 
 **Environments outside the shared-broker policy only** (for example another
 contributor's machine that has no shared tuna broker), run the same sequence
-directly. This exception depends on the machine, not on whether the runner is
-found:
+directly. A missing runner or unavailable broker on a machine covered by the
+policy is a blocker, not a reason to run directly:
 
 ```sh
-dart run benchmark/prepare.dart
-dart run .dart_tool/luminance_benchmark/luminance.dart --verify
-RUNTIME=JIT dart run .dart_tool/luminance_benchmark/luminance.dart > jit.csv
-dart compile exe .dart_tool/luminance_benchmark/luminance.dart -o .dart_tool/luminance_benchmark/aot
-.dart_tool/luminance_benchmark/aot --verify
-RUNTIME=AOT .dart_tool/luminance_benchmark/aot > aot.csv
+dart run tool/benchmark.dart luminance run --yes
 ```
 
 `prepare.dart` generates the driver and private comparison copies of the PDQ
@@ -69,10 +52,11 @@ adaptive batches targeting 100 ms (at least one full invocation). Variants are
 shuffled and interleaved within each case. CSV includes median, p10, p90, min,
 and max milliseconds per invocation.
 
-Override `WARMUP_MS`, `SAMPLE_MS`, or `SAMPLES` to adjust the run. Execute runtime
-benchmarks sequentially, not concurrently. These are native VM measurements:
-the `dart:io` driver does not itself measure Android Flutter performance.
+Override `WARMUP_MS`, `SAMPLE_MS`, or `SAMPLES` to adjust the run. Run only one
+benchmark at a time in each checkout. These are native VM measurements: the
+`dart:io` driver does not itself measure Android Flutter performance.
 
-Use `VARIANTS=baseline,hoisted` for a focused confirmation in a fresh process,
-through the runner where the shared-broker policy applies.
+On macOS and Linux, use `VARIANTS=baseline,hoisted just bench` for a focused
+measurement. In Windows PowerShell, set `$env:VARIANTS = 'baseline,hoisted'`
+before running `just bench`. Both still run the full verification.
 See [RESULTS.md](RESULTS.md) for the recorded evaluation and its limitations.

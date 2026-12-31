@@ -14,7 +14,7 @@
         in
         {
           default = pkgs.mkShellNoCC {
-            packages = [ pkgs.dart ];
+            packages = [ pkgs.dart pkgs.just ];
           };
         });
     };
