@@ -179,7 +179,8 @@ void main() {
     expect(
       () => pdq.calculate(Uint8List(0), width: 1, height: 1),
       throwsArgumentError,
-      reason: "The reference's tiny-image sentinel must not hide invalid input.",
+      reason:
+          "The reference's tiny-image sentinel must not hide invalid input.",
     );
   });
 
