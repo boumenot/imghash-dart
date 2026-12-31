@@ -167,7 +167,6 @@ void printComparison(PdqResult first, PdqResult second) {
   print(comparisonVerdict(first, second));
 }
 
-// Two losslessly encoded versions of the same detailed image, no downloads.
 ({Uint8List first, Uint8List second}) demoImageBytes() {
   final image = img.Image(width: 128, height: 128, numChannels: 4);
   for (var y = 0; y < image.height; y++) {

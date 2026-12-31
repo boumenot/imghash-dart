@@ -1,6 +1,5 @@
 import 'dart:io';
 
-// Generate end-to-end copies with alternative luminance kernels.
 void main() {
   final source = File('lib/src/pdq.dart').readAsStringSync();
   final kernels = File('benchmark/kernels.dart').readAsStringSync();

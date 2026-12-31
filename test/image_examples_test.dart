@@ -80,7 +80,6 @@ void main() {
 
   test('EOI bytes inside JPEG metadata do not satisfy image termination', () {
     final encoded = img.encodeJpg(img.decodePng(demoImageBytes().first)!);
-    // APP15 payload with FF D9, like an embedded thumbnail's end marker.
     final withMetadata = Uint8List.fromList([
       0xff,
       0xd8,
@@ -93,7 +92,11 @@ void main() {
       ...encoded.sublist(2),
     ]);
     final expected = hashEncodedImage(encoded);
-    expect(hashEncodedImage(withMetadata).hash, expected.hash);
+    expect(
+      hashEncodedImage(withMetadata).hash,
+      expected.hash,
+      reason: 'FF D9 in the APP15 payload is not the JPEG end marker',
+    );
     expect(
       () => hashEncodedImage(
         Uint8List.sublistView(withMetadata, 0, withMetadata.length - 2),
@@ -123,7 +126,6 @@ void main() {
       }
       first.addFrame(img.Image.from(first, noAnimation: true));
       final encoded = img.encodeGif(first);
-      // Expand the logical screen and position the first encoded patch.
       final header = ByteData.sublistView(encoded);
       header.setUint16(6, 20, Endian.little);
       header.setUint16(8, 18, Endian.little);
@@ -134,7 +136,11 @@ void main() {
       expectFirstImage(encoded);
       final selected = decodeFirstImage(encoded);
       expect(selected.getPixel(0, 0).a, transparent ? 0 : 255);
-      expect(selected.getPixel(5, 2).r, 220);
+      expect(
+        selected.getPixel(5, 2).r,
+        220,
+        reason: 'The first patch is offset within the expanded logical screen',
+      );
     });
   }
 
@@ -194,7 +200,6 @@ void main() {
     expectFirstImage(encoded);
     final data = ByteData.sublistView(encoded);
     final secondOffset = data.getUint32(6 + 16 + 12, Endian.little);
-    // Corrupt the second entry's IDAT checksum while keeping its PNG header.
     for (var offset = secondOffset + 8; offset < encoded.length;) {
       final size = data.getUint32(offset, Endian.big);
       final type =
@@ -205,7 +210,11 @@ void main() {
       }
       offset += 12 + size;
     }
-    expect(() => img.decodeIco(encoded), throwsA(isA<img.ImageException>()));
+    expect(
+      () => img.decodeIco(encoded),
+      throwsA(isA<img.ImageException>()),
+      reason: 'Entry one has an invalid IDAT checksum but a valid PNG header',
+    );
     final actual = hashEncodedImage(encoded);
     final expected = hashEncodedImage(img.encodePng(first));
     expect(actual.hash, expected.hash);
@@ -258,8 +267,6 @@ void main() {
     final decoded = img.decodeJpg(img.encodeJpg(cropped))!;
     cropped.exif.imageIfd.orientation = 6;
     final encoded = img.encodeJpg(cropped);
-    // Some decoders already bake EXIF during decode; compare against a JPEG
-    // without orientation metadata, rotated explicitly, to avoid double baking.
     final rotated = img.copyRotate(decoded, angle: 90);
     final expected = const Pdq().calculate(
       rotated.getBytes(order: img.ChannelOrder.rgba),
@@ -273,7 +280,12 @@ void main() {
     );
     expect(expected.hash, isNot(unrotated.hash));
     final actual = hashEncodedImage(encoded);
-    expect(actual.hash, expected.hash);
+    expect(
+      actual.hash,
+      expected.hash,
+      reason: 'The oracle rotates a JPEG without EXIF to avoid double rotation '
+          'when decode already applies orientation',
+    );
     expect(actual.quality, expected.quality);
   });
 

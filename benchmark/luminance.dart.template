@@ -138,7 +138,6 @@ void verify() {
       }
     }
   }
-  // All 16,777,216 RGB triples, partitioned to limit peak memory.
   for (var r = 0; r < 256; r++) {
     final p = Uint8List(256 * 256 * 3);
     for (var g = 0; g < 256; g++) {
@@ -221,7 +220,6 @@ void main(List<String> args) {
           );
           results[entry.key] = [];
         }
-        // Interleave shuffled variants to reduce order/thermal bias.
         for (var sample = 0; sample < samples; sample++) {
           final order = operations.keys.toList()..shuffle(random);
           for (final name in order) {

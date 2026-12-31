@@ -9,14 +9,10 @@ import 'pdq_hash.dart';
 
 /// Channel layout of an unpacked, 8-bit pixel buffer.
 enum PdqPixelFormat {
-  /// One byte of luminance per pixel.
   grayscale(1),
 
-  /// Red, green, blue; three bytes per pixel.
   rgb(3),
 
-  /// Red, green, blue, alpha; four bytes per pixel.
-  ///
   /// Alpha is ignored, matching Meta's RGB input. Supply straight
   /// (unpremultiplied) RGB, not premultiplied pixels.
   rgba(4);
@@ -25,9 +21,6 @@ enum PdqPixelFormat {
   final int channels;
 }
 
-/// Meta's reference PDQ: luminance, Jarosz blur and decimation to 64x64,
-/// DCT frequencies 1 through 16 on each axis, and lower-median thresholding.
-///
 /// This is synchronous CPU work. In Flutter, hash large buffers in an isolate.
 /// Image decoding and EXIF orientation are the caller's responsibility.
 final class Pdq {
@@ -112,7 +105,6 @@ final class Pdq {
 }
 
 // Explicit float32 arithmetic preserves the reference's intermediate rounding.
-// Each Dart isolate has its own scratch storage; calculate never yields.
 final _rounding = Float32List(1);
 double _f32(double value) {
   _rounding[0] = value;
